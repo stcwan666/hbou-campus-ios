@@ -42,7 +42,7 @@ class CommunityScreenState extends State<CommunityScreen> {
             if (mounted) setState(() => _canGoBack = back);
           },
           onWebResourceError: (e) {
-            if (e.isForMainFrame && mounted) {
+            if (e.isForMainFrame == true && mounted) {
               setState(() => _error = '社区暂时打不开，请检查网络后重试');
             }
           },
