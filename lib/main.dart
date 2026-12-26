@@ -194,7 +194,7 @@ class _HomeShellState extends State<HomeShell> {
                     snapshot: _snapshot,
                     selectedWeek: _week,
                     onWeekChanged: (w) =>
-                        setState(() => _week = w.clamp(1, 30)),
+                        setState(() => _week = w.clamp(1, 30).toInt()),
                     onSync: _sync,
                     syncing: _syncing,
                     onLogin: () => setState(() => _tab = 3),
