@@ -1,0 +1,50 @@
+name: Build iOS unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: 'stable'
+          cache: true
+
+      - name: Generate iOS scaffold
+        run: |
+          flutter create --platforms=ios --org com.hbou \
+            --project-name hbou_campus_ios "$RUNNER_TEMP/hbou_campus_ios"
+          rm -rf ./ios
+          cp -R "$RUNNER_TEMP/hbou_campus_ios/ios" ./ios
+
+      - name: Patch iOS settings
+        run: python3 tools/patch_ios.py
+
+      - name: Install packages
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run unit tests
+        run: flutter test
+
+      - name: Build unsigned IPA
+        run: flutter build ipa --release --no-codesign
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HBOUCampus-iOS-unsigned
+          path: build/ios/ipa/*.ipa
+          if-no-files-found: error
+          retention-days: 30
