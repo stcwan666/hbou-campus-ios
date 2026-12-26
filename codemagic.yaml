@@ -1,0 +1,35 @@
+# 河小东校园 iOS 未签名 IPA 免费云编译（Codemagic 个人免费版）
+# 不依赖 Apple 开发者账号：仅构建 --no-codesign 的 IPA，供自签安装
+workflows:
+  ios-unsigned:
+    name: iOS unsigned IPA (1.3.14)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: 3.50.4
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Generate iOS scaffold and patch settings
+        script: |
+          set -e
+          cd "$CM_BUILD_DIR"
+          flutter create --platforms=ios --org com.hbou \
+            --project-name hbou_campus_ios "$CM_BUILD_DIR/../hbou_ios_scaffold"
+          rm -rf "$CM_BUILD_DIR/ios"
+          cp -R "$CM_BUILD_DIR/../hbou_ios_scaffold/ios" "$CM_BUILD_DIR/ios"
+          python3 tools/patch_ios.py
+      - name: Get Flutter packages
+        script: |
+          flutter pub get
+      - name: Analyze
+        script: |
+          flutter analyze --no-fatal-infos
+      - name: Run unit tests
+        script: |
+          flutter test
+      - name: Build unsigned IPA
+        script: |
+          flutter build ipa --release --no-codesign
+    artifacts:
+      - build/ios/ipa/*.ipa
